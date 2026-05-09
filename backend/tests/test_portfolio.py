@@ -108,6 +108,23 @@ def test_portfolio_analytics_calculation(client: TestClient, db_session: Session
     assert body["top_winner"]["ticker"] == "MSFT"
 
 
+def test_empty_portfolio_analytics_returns_zero_summary(client: TestClient) -> None:
+    register_user(client)
+    token = login_user(client)
+
+    response = client.get("/portfolio/analytics", headers=auth_headers(token))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_invested"] == 0.0
+    assert body["total_current_value"] == 0.0
+    assert body["total_unrealized_gain_loss"] == 0.0
+    assert body["holdings_count"] == 0
+    assert body["allocation"] == []
+    assert body["top_winner"] is None
+    assert body["top_loser"] is None
+
+
 def test_user_cannot_access_other_users_holding(client: TestClient, db_session: Session) -> None:
     create_stock(db_session, ticker="AAPL")
     register_user(client, email="terry@example.com")

@@ -1,92 +1,75 @@
 # MarketMind AI
 
-MarketMind AI is a full-stack financial analytics and AI research platform. The long-term product lets users search stocks, save watchlists, track a mock portfolio, analyze portfolio allocation and risk exposure, ingest market data, cache expensive API results, and generate AI-assisted stock and portfolio summaries.
+MarketMind AI is a full-stack AI-powered financial analytics platform for educational investment research. Users can register, search and import stocks, manage watchlists, track mock portfolio holdings, visualize portfolio allocation, refresh market data in the background, and generate AI-assisted stock and portfolio research summaries.
 
-This repository currently implements **Phase 2: Core Product Implementation**. Users can register, log in with JWT authentication, search seeded stock data, manage a personalized watchlist, create mock portfolio holdings, edit/delete holdings, and view portfolio analytics in a responsive dashboard.
+Market data and AI outputs are for educational demonstration only. This project does not provide financial advice, investment recommendations, trading instructions, or production-grade market data.
 
 ## Tech Stack
 
 Frontend:
-- React
-- TypeScript
-- Vite
-- React Router
-- Axios
-- TanStack Query
-- Zustand
-- Recharts
-- React Testing Library
-- Playwright
+- React, TypeScript, Vite
+- React Router, Axios, TanStack Query, Zustand
+- Recharts for portfolio and price visualizations
+- Vitest, React Testing Library, Playwright
 
 Backend:
-- Python
-- FastAPI
-- Uvicorn
-- Pydantic
-- SQLAlchemy
-- Alembic
-- PostgreSQL driver through `psycopg2-binary`
-- JWT auth through `python-jose`
-- bcrypt password hashing through `passlib`
+- Python, FastAPI, Uvicorn, Pydantic
+- SQLAlchemy, Alembic, PostgreSQL
+- JWT authentication with `python-jose`
+- bcrypt password hashing with `passlib`
+- Pandas and yfinance market-data ingestion
+- Redis caching
+- Celery background jobs
+- OpenAI-compatible AI service with local fallback summaries
 - Pytest
 
 Infrastructure:
-- PostgreSQL
-- Docker Compose
+- Docker Compose with frontend, backend, PostgreSQL, Redis, and Celery worker
 - GitHub Actions CI
-- Environment-based configuration
-- Structured JSON logging
-- Health checks
+- Health checks and structured backend logging
+- AWS EC2 deployment path with Docker Compose
 
-Implemented in Phase 2:
-- JWT authentication
-- Protected API and frontend routes
+## Features
+
+Implemented:
+- JWT registration, login, logout, and protected routes
 - Stock search and stock detail pages
-- User-specific watchlists
+- Provider-backed stock profile and historical price import through yfinance
+- Historical close-price charting from PostgreSQL time-series data
+- User-specific watchlist CRUD
 - Mock portfolio holdings CRUD
-- Portfolio analytics and allocation charting
-- Dashboard summary views
-
-Planned later phases:
-- Historical price ingestion and charts
-- Pandas market-data ingestion
-- Redis caching
-- Background jobs with Celery or RQ
-- AI-generated stock and portfolio summaries
-- Dockerized AWS EC2 or ECS deployment
+- Portfolio analytics: invested capital, current value, unrealized gain/loss, allocation, top winner, and top loser
+- Redis cache helpers for stock profiles, prices, portfolio analytics, and future expensive reads
+- Celery async stock refresh jobs with `/jobs/{job_id}` polling
+- AI stock and portfolio summaries persisted to `ai_summaries`
+- Dockerized local/prod-style services
+- Backend, frontend, and Playwright smoke tests
 
 ## Architecture
 
-Local architecture:
-
 ```text
-Browser
-  |
-  v
 React + TypeScript Frontend
-  |
-  | HTTP requests
-  v
+        |
+        | Axios + JWT
+        v
 FastAPI Backend
-  |
-  | SQLAlchemy ORM
-  v
-PostgreSQL Database
-```
-
-With Docker Compose:
-
-```text
-Browser
-  |
-  v
-Frontend dev server
-  |
-  v
-FastAPI backend
-  |
-  v
-PostgreSQL container
+        |
+        +---- PostgreSQL
+        |       users, stocks, stock_prices, watchlists,
+        |       portfolio_holdings, ai_summaries
+        |
+        +---- Redis
+        |       cached stock profiles, price responses,
+        |       Celery broker/result backend
+        |
+        +---- Celery Worker
+        |       stock refresh jobs
+        |
+        +---- Market Data Provider
+        |       yfinance today, provider abstraction for future APIs
+        |
+        +---- LLM Provider
+                OpenAI API when configured, local fallback otherwise
 ```
 
 ## Repository Structure
@@ -101,8 +84,11 @@ PostgreSQL container
       models/
       schemas/
       services/
+      tasks/
     alembic/
+    scripts/
     tests/
+    Dockerfile
   frontend/
     src/
       components/
@@ -110,42 +96,46 @@ PostgreSQL container
       pages/
       routes/
       services/
+      stores/
       types/
     e2e/
+    Dockerfile
+    nginx.conf
+  docs/
+  .github/workflows/ci.yml
   docker-compose.yml
-  README.md
 ```
 
-## Health Check
+## Database Schema
 
-Health check:
+Core tables:
+- `users`: authenticated accounts with hashed passwords
+- `stocks`: company profiles, market metadata, current-ish quote data, provider sync timestamps
+- `stock_prices`: daily OHLCV time-series data with a unique `stock_id + date` constraint
+- `watchlist_items`: user-specific saved stocks
+- `portfolio_holdings`: user-specific mock holdings
+- `ai_summaries`: persisted AI summaries with model, prompt version, and input snapshot
 
-```text
-GET /health
-```
+## API Design
 
-Successful response:
+Health:
+- `GET /health`
 
-```json
-{
-  "status": "ok",
-  "service": "marketmind-api",
-  "version": "0.1.0",
-  "database": "connected"
-}
-```
-
-## Phase 2 API Surface
-
-Authentication:
+Auth:
 - `POST /auth/register`
 - `POST /auth/login`
 - `GET /auth/me`
-- `GET /users/me`
 
-Stocks:
+Stocks and ingestion:
 - `GET /stocks/search?query=apple`
+- `GET /stocks/popular`
 - `GET /stocks/{ticker}`
+- `GET /stocks/{ticker}/prices?range=1y`
+- `POST /stocks/{ticker}/sync`
+- `POST /stocks/{ticker}/sync-async`
+
+Jobs:
+- `GET /jobs/{job_id}`
 
 Watchlist:
 - `GET /watchlist`
@@ -159,36 +149,63 @@ Portfolio:
 - `DELETE /portfolio/holdings/{holding_id}`
 - `GET /portfolio/analytics`
 
-## Database Schema
+AI:
+- `POST /ai/stocks/{ticker}/summary`
+- `GET /ai/stocks/{ticker}/summary`
+- `POST /ai/portfolio/summary`
+- `GET /ai/portfolio/summary`
 
-The first Alembic migration creates:
-- `users`
-- `stocks`
-- `stock_prices`
-- `watchlist_items`
-- `portfolio_holdings`
-- `ai_summaries`
+## Market Data Ingestion
 
-Key relationships:
-- A user has many watchlist items.
-- A user has many portfolio holdings.
-- A user has many AI summaries.
-- A stock has many historical price records.
-- Watchlist items and holdings connect users to stocks.
+The backend uses a provider abstraction in `backend/app/services/market_data/`:
+- `MarketDataProvider` defines company profile, historical prices, and quote methods.
+- `YFinanceProvider` fetches realistic educational/demo data with yfinance and Pandas.
+- `MockProvider` supports offline development and deterministic tests.
 
-Phase 2 adds `stocks.current_price` so portfolio analytics can calculate mock current value and unrealized gain/loss before live market data ingestion exists.
+`stock_ingestion_service.py` performs idempotent upserts:
+- `sync_stock_profile`
+- `sync_stock_prices`
+- `sync_stock_full`
+- `bulk_sync_stocks`
+
+Historical daily price rows are stored in PostgreSQL, not called directly from the browser.
+
+## Caching and Background Jobs
+
+Redis support lives in `backend/app/core/cache.py` and is intentionally fail-soft for local development. Cache keys follow predictable names:
+- `stock:profile:AAPL`
+- `stock:prices:AAPL:1y`
+- `portfolio:analytics:user:1`
+- `watchlist:user:1`
+
+Celery uses Redis as broker and result backend. The async refresh flow is:
+
+1. Frontend calls `POST /stocks/AAPL/sync-async`.
+2. FastAPI queues `stock.sync`.
+3. Celery refreshes the profile and price rows.
+4. Redis stock cache keys are invalidated.
+5. Frontend polls `GET /jobs/{job_id}` and refetches stock data when complete.
+
+## AI Research Summaries
+
+AI routes generate educational summaries from structured stock and portfolio data. The service stores:
+- summary type
+- prompt version
+- model name
+- content
+- input snapshot for auditability
+
+If `OPENAI_API_KEY` is not configured, the backend returns a local template summary so the app remains demoable without paid API access.
 
 ## Local Development
 
-### 1. Start PostgreSQL
+Start infrastructure:
 
 ```bash
-docker compose up -d postgres
+docker compose up -d postgres redis
 ```
 
-The Compose service publishes PostgreSQL on `localhost:5433` to avoid colliding with a system PostgreSQL instance on `5432`.
-
-### 2. Backend setup
+Backend:
 
 ```bash
 cd backend
@@ -200,12 +217,15 @@ python scripts/seed_stocks.py
 uvicorn app.main:app --reload
 ```
 
-Backend URLs:
-- API: `http://localhost:8000`
-- Health: `http://localhost:8000/health`
-- Swagger docs: `http://localhost:8000/docs`
+Celery worker:
 
-### 3. Frontend setup
+```bash
+cd backend
+source .venv/bin/activate
+celery -A app.tasks.celery_app.celery_app worker --loglevel=info
+```
+
+Frontend:
 
 ```bash
 cd frontend
@@ -213,20 +233,46 @@ npm install
 npm run dev
 ```
 
-Frontend URL:
-- `http://localhost:5173`
+URLs:
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:8000`
+- Swagger: `http://localhost:8000/docs`
+- Health: `http://localhost:8000/health`
 
-## Environment Configuration
+## Docker Compose
 
-Backend:
-- `backend/.env.example`
-- `backend/.env`
+Run the full containerized stack:
 
-Frontend:
-- `frontend/.env.example`
-- `frontend/.env`
+```bash
+docker compose up -d --build
+```
 
-The frontend reads `VITE_API_BASE_URL` and the backend reads `DATABASE_URL`, JWT placeholders, API version, and CORS origins. The default local `DATABASE_URL` is `postgresql://postgres:postgres@localhost:5433/marketmind`, and CORS allows both `localhost:5173` and `127.0.0.1:5173`.
+Services:
+- `frontend`: nginx-served React build on `localhost:5173`
+- `backend`: FastAPI on `localhost:8000`
+- `worker`: Celery stock refresh worker
+- `postgres`: PostgreSQL on host port `5433`
+- `redis`: Redis on host port `6379`
+
+For OpenAI-backed summaries, pass `OPENAI_API_KEY` in the shell before starting Compose:
+
+```bash
+OPENAI_API_KEY=sk-... docker compose up -d --build
+```
+
+## Environment Variables
+
+Backend examples are in `backend/.env.example`:
+- `DATABASE_URL`
+- `JWT_SECRET_KEY`
+- `CORS_ORIGINS`
+- `REDIS_URL`
+- `MARKET_DATA_PROVIDER`
+- `OPENAI_API_KEY`
+- `OPENAI_MODEL`
+
+Frontend examples are in `frontend/.env.example`:
+- `VITE_API_BASE_URL`
 
 ## Testing
 
@@ -243,38 +289,70 @@ Frontend:
 cd frontend
 npm test
 npm run build
-```
-
-Playwright foundation:
-
-```bash
-cd frontend
 npm run test:e2e
 ```
 
-## API Testing Collection
+Verified locally:
+- Backend: `26 passed`
+- Frontend unit test: `1 passed`
+- Playwright smoke test: `1 passed`
+- Production frontend build completes successfully
 
-A Postman-compatible collection is available at `docs/marketmind-api.postman_collection.json`.
+## CI/CD
 
-Use collection variables:
-- `base_url = http://localhost:8000`
-- `token = <JWT copied from POST /auth/login>`
+GitHub Actions runs:
+- backend dependency install
+- Alembic migrations
+- Pytest
+- frontend dependency install
+- Vitest
+- frontend build
+- Docker image builds for backend and frontend
 
-## Phase 2 Completion Criteria
+Workflow file: `.github/workflows/ci.yml`
 
-Phase 2 is complete when:
+## AWS EC2 Deployment Path
 
-1. PostgreSQL is running.
-2. Alembic migrations have created the initial schema.
-3. Seeded stocks are available.
-4. A user can register and log in.
-5. Protected routes redirect unauthenticated users.
-6. A user can search for `AAPL`.
-7. A user can add and remove `AAPL` from the watchlist.
-8. A user can add, edit, and delete a portfolio holding.
-9. Portfolio analytics update after mutations.
-10. Dashboard cards and watchlist previews reflect user data.
+Practical deployment target:
 
-## Resume-Style Summary
+1. Launch an Ubuntu EC2 instance.
+2. Install Docker, Docker Compose, and Git.
+3. Clone the repository.
+4. Configure production environment values.
+5. Run `docker compose up -d --build`.
+6. Open security group ports `22`, `80`, and `443`; keep direct backend/database ports private in a real deployment.
+7. Put nginx or an AWS load balancer in front of the frontend/backend for a polished public deployment.
+8. Add TLS with Certbot or an AWS-managed certificate.
 
-Built the core MVP of a full-stack financial analytics platform using React, TypeScript, FastAPI, PostgreSQL, SQLAlchemy, and JWT authentication, enabling users to search stocks, manage personalized watchlists, create mock portfolio holdings, and view portfolio analytics through a responsive dashboard UI.
+## Demo Flow
+
+Recommended demo:
+
+1. Register and log in.
+2. Search `AAPL`.
+3. Import or refresh market data.
+4. View stock profile and historical chart.
+5. Add the stock to the watchlist.
+6. Add a mock portfolio holding.
+7. Show portfolio analytics and allocation chart.
+8. Generate a stock AI summary.
+9. Generate a portfolio AI summary after adding holdings.
+
+## Resume Bullets
+
+- Built a full-stack AI-powered financial analytics platform using React, TypeScript, FastAPI, PostgreSQL, Redis, Celery, and Docker, enabling users to search stocks, manage watchlists, track mock portfolios, and visualize performance.
+- Developed a Python market-data ingestion pipeline with a provider-agnostic architecture to normalize company profiles and historical stock prices, persisting time-series data in PostgreSQL and reducing redundant reads through Redis caching.
+- Integrated asynchronous background jobs with Celery and Redis for stock data refresh workflows, implemented JWT-protected REST APIs, and added CI checks through GitHub Actions.
+- Added LLM-powered educational research summaries for stocks and portfolios, generating natural-language explanations of price trends, risk factors, diversification, and concentration from structured financial data.
+
+## Future Improvements
+
+- Add SEC Company Facts integration for official fundamentals.
+- Add sector-level portfolio exposure analytics.
+- Add scheduled nightly refresh jobs.
+- Add full nginx reverse proxy and HTTPS production profile.
+- Expand Playwright coverage to the full register, import, watchlist, portfolio, and AI flow.
+
+## Disclaimer
+
+MarketMind AI is a portfolio and education project. It should not be used for live trading, investment decisions, or production financial analysis.

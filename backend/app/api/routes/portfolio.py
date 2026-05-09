@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.cache import delete_cache, get_cache, set_cache
 from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.portfolio import PortfolioHolding
@@ -18,6 +19,10 @@ from app.schemas.portfolio import (
 from app.services.portfolio_service import calculate_holding_metrics, calculate_portfolio_analytics
 
 router = APIRouter()
+
+
+def _portfolio_cache_key(user_id: int) -> str:
+    return f"portfolio:analytics:user:{user_id}"
 
 
 def _get_user_holding(db: Session, holding_id: int, user_id: int) -> PortfolioHolding:
@@ -103,6 +108,7 @@ def add_portfolio_holding(
 
     db.refresh(holding)
     holding.stock = stock
+    delete_cache(_portfolio_cache_key(current_user.id))
 
     return calculate_holding_metrics(holding)
 
@@ -121,6 +127,7 @@ def update_portfolio_holding(
     db.add(holding)
     db.commit()
     db.refresh(holding)
+    delete_cache(_portfolio_cache_key(current_user.id))
 
     return calculate_holding_metrics(holding)
 
@@ -136,6 +143,7 @@ def delete_portfolio_holding(
 
     db.delete(holding)
     db.commit()
+    delete_cache(_portfolio_cache_key(current_user.id))
 
     return MessageResponse(message=f"{ticker} removed from portfolio")
 
@@ -145,6 +153,11 @@ def get_portfolio_analytics(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
+    cache_key = _portfolio_cache_key(current_user.id)
+    cached_analytics = get_cache(cache_key)
+    if cached_analytics is not None:
+        return cached_analytics
+
     holdings = list(
         db.scalars(
             select(PortfolioHolding)
@@ -153,4 +166,8 @@ def get_portfolio_analytics(
         ).all()
     )
 
-    return calculate_portfolio_analytics(holdings)
+    analytics = calculate_portfolio_analytics(holdings)
+    payload = PortfolioAnalyticsResponse.model_validate(analytics).model_dump(mode="json")
+    set_cache(cache_key, payload, ttl_seconds=60 * 5)
+
+    return payload

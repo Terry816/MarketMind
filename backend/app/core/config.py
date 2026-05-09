@@ -17,6 +17,12 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = Field(default="http://localhost:5173")
 
+    REDIS_URL: str = "redis://localhost:6379/0"
+    MARKET_DATA_PROVIDER: str = "yfinance"
+
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4.1-mini"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

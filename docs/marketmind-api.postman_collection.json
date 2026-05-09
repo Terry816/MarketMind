@@ -2,7 +2,7 @@
   "info": {
     "name": "MarketMind AI API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Phase 2 API collection for authentication, stock research, watchlists, portfolio holdings, and analytics."
+    "description": "MarketMind AI API collection for authentication, stock research, ingestion jobs, watchlists, portfolio analytics, and AI summaries."
   },
   "variable": [
     {
@@ -11,6 +11,10 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "job_id",
       "value": ""
     }
   ],
@@ -59,6 +63,43 @@
       "request": {
         "method": "GET",
         "url": "{{base_url}}/stocks/AAPL"
+      }
+    },
+    {
+      "name": "Get Popular Stocks",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stocks/popular"
+      }
+    },
+    {
+      "name": "Get Stock Prices",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stocks/AAPL/prices?range=1y"
+      }
+    },
+    {
+      "name": "Sync Stock Data",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/stocks/AAPL/sync"
+      }
+    },
+    {
+      "name": "Sync Stock Data Async",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/stocks/AAPL/sync-async"
+      }
+    },
+    {
+      "name": "Get Job Status",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/jobs/{{job_id}}"
       }
     },
     {
@@ -137,6 +178,38 @@
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
         "url": "{{base_url}}/portfolio/analytics"
+      }
+    },
+    {
+      "name": "Generate Stock AI Summary",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/ai/stocks/AAPL/summary"
+      }
+    },
+    {
+      "name": "Get Stock AI Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/ai/stocks/AAPL/summary"
+      }
+    },
+    {
+      "name": "Generate Portfolio AI Summary",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/ai/portfolio/summary"
+      }
+    },
+    {
+      "name": "Get Portfolio AI Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/ai/portfolio/summary"
       }
     }
   ]

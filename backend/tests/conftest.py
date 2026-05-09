@@ -6,9 +6,16 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.db.session import get_db
 from app.main import app
 from app.models import Base
+
+
+@pytest.fixture(autouse=True)
+def disable_redis_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "REDIS_URL", "")
+    monkeypatch.setattr("app.core.cache._redis_client", None)
 
 
 @pytest.fixture()

@@ -17,14 +17,24 @@ class Stock(Base):
     ticker: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
     company_name: Mapped[str] = mapped_column(String(255), nullable=False)
     exchange: Mapped[Optional[str]] = mapped_column(String(50))
+    currency: Mapped[Optional[str]] = mapped_column(String(10))
     sector: Mapped[Optional[str]] = mapped_column(String(100))
     industry: Mapped[Optional[str]] = mapped_column(String(150))
+    country: Mapped[Optional[str]] = mapped_column(String(100))
+    website: Mapped[Optional[str]] = mapped_column(String(255))
     description: Mapped[Optional[str]] = mapped_column(Text)
+    market_cap: Mapped[Optional[int]] = mapped_column(BigInteger)
     current_price: Mapped[Decimal] = mapped_column(
         Numeric(18, 4),
         nullable=False,
         server_default="0",
     )
+    previous_close: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 4))
+    fifty_two_week_high: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 4))
+    fifty_two_week_low: Mapped[Optional[Decimal]] = mapped_column(Numeric(18, 4))
+    data_provider: Mapped[Optional[str]] = mapped_column(String(50))
+    last_profile_sync_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    last_price_sync_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

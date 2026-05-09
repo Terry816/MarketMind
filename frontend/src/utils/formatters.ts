@@ -32,6 +32,24 @@ export function formatGainLoss(value: number | string | null | undefined): strin
   return `${sign}${formatCurrency(numericValue)}`;
 }
 
+export function formatCompactNumber(value: number | string | null | undefined): string {
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+    notation: "compact",
+  }).format(toNumber(value));
+}
+
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) {
+    return "Not synced yet";
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (typeof error === "object" && error !== null && "response" in error) {
     const response = (error as { response?: { data?: { detail?: unknown } } }).response;

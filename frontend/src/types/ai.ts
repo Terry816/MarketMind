@@ -2,10 +2,12 @@ export type AiSummaryType = "stock_summary" | "portfolio_summary" | "risk_summar
 
 export interface AiSummary {
   id: number;
-  userId: number;
-  stockId?: number;
-  summaryType: AiSummaryType;
-  promptVersion: string;
+  user_id: number;
+  stock_id?: number;
+  summary_type: AiSummaryType;
+  prompt_version: string;
+  model?: string;
   content: string;
-  createdAt: string;
+  input_snapshot?: Record<string, unknown>;
+  created_at: string;
 }

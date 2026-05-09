@@ -136,6 +136,14 @@ select {
   justify-content: space-between;
 }
 
+.page-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 .eyebrow {
   color: #8a5b16;
   font-size: 0.78rem;
@@ -304,6 +312,12 @@ select {
   padding: 14px 16px;
 }
 
+.sync-note {
+  color: #687067;
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+}
+
 .error-message {
   background: #fff0ed;
   border: 1px solid #f2b9ad;
@@ -469,6 +483,35 @@ select {
   gap: 10px;
 }
 
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ticker-chip {
+  background: #f6f4ee;
+  border: 1px solid #d8d2c5;
+  border-radius: 8px;
+  color: #17201a;
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+
+.ticker-chip:hover {
+  border-color: #136f63;
+  color: #0f5f55;
+}
+
 .search-form,
 .holding-form {
   align-items: end;
@@ -550,6 +593,101 @@ select {
 
 .chart-placeholder p {
   margin: 0;
+}
+
+.price-chart {
+  min-height: 320px;
+  width: 100%;
+}
+
+.inline-link {
+  align-items: center;
+  color: #136f63;
+  display: inline-flex;
+  font-weight: 800;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.profile-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.profile-list div {
+  background: #f6f4ee;
+  border: 1px solid #e4ded1;
+  border-radius: 8px;
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+}
+
+.profile-list span {
+  color: #687067;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-list strong {
+  color: #17201a;
+}
+
+.ai-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ai-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.disclaimer {
+  color: #8a5b16;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.summary-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.summary-panel__meta {
+  color: #687067;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  gap: 10px;
+}
+
+.summary-content {
+  background: #f6f4ee;
+  border: 1px solid #e4ded1;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.summary-content h3 {
+  color: #17201a;
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+
+.summary-content p {
+  color: #3f4740;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.summary-gap {
+  height: 12px;
 }
 
 .table-card {
@@ -678,7 +816,8 @@ select {
 
   .dashboard-grid,
   .portfolio-grid,
-  .stock-grid {
+  .stock-grid,
+  .ai-grid {
     grid-template-columns: 1fr;
   }
 

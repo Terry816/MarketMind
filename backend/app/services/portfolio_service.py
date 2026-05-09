@@ -15,12 +15,14 @@ def _decimal(value: object) -> Decimal:
     return Decimal(str(value))
 
 
-def _money(value: Decimal) -> float:
-    return float(value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP))
+def _money(value: object) -> float:
+    decimal_value = _decimal(value)
+    return float(decimal_value.quantize(TWO_PLACES, rounding=ROUND_HALF_UP))
 
 
-def _percent(value: Decimal) -> float:
-    return float(value.quantize(FOUR_PLACES, rounding=ROUND_HALF_UP))
+def _percent(value: object) -> float:
+    decimal_value = _decimal(value)
+    return float(decimal_value.quantize(FOUR_PLACES, rounding=ROUND_HALF_UP))
 
 
 def calculate_holding_metrics(holding: PortfolioHolding) -> dict[str, object]:

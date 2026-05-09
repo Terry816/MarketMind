@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import ai, auth, health, portfolio, stocks, users, watchlist
+from app.api.routes import ai, auth, health, jobs, portfolio, stocks, users, watchlist
 from app.core.config import settings
 from app.core.logging import configure_logging
 
@@ -29,3 +29,4 @@ app.include_router(stocks.router, prefix="/stocks", tags=["Stocks"])
 app.include_router(watchlist.router, prefix="/watchlist", tags=["Watchlist"])
 app.include_router(portfolio.router, prefix="/portfolio", tags=["Portfolio"])
 app.include_router(ai.router, prefix="/ai", tags=["AI Research"])
+app.include_router(jobs.router, prefix="/jobs", tags=["Jobs"])
