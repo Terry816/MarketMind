@@ -20,6 +20,11 @@ class Stock(Base):
     sector: Mapped[Optional[str]] = mapped_column(String(100))
     industry: Mapped[Optional[str]] = mapped_column(String(150))
     description: Mapped[Optional[str]] = mapped_column(Text)
+    current_price: Mapped[Decimal] = mapped_column(
+        Numeric(18, 4),
+        nullable=False,
+        server_default="0",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

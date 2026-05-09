@@ -10,8 +10,8 @@ export default function AiResearchPage() {
           <p className="page-header__summary">Generated stock and portfolio summaries will be persisted here.</p>
         </div>
       </section>
-      <Card title="AI summaries coming soon">
-        <p className="muted-text">The ai_summaries table is prepared for prompt versioning and auditability.</p>
+      <Card title="AI summaries planned for Phase 3">
+        <p className="muted-text">The app now has authenticated portfolio and watchlist data ready for future AI summaries.</p>
       </Card>
     </div>
   );

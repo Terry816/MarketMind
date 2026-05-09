@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "MarketMind AI API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Phase 2 API collection for authentication, stock research, watchlists, portfolio holdings, and analytics."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"terry@example.com\",\n  \"password\": \"password123\",\n  \"first_name\": \"Terry\",\n  \"last_name\": \"Kim\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"terry@example.com\",\n  \"password\": \"password123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/auth/me"
+      }
+    },
+    {
+      "name": "Search Stocks",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stocks/search?query=apple"
+      }
+    },
+    {
+      "name": "Get Stock Detail",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stocks/AAPL"
+      }
+    },
+    {
+      "name": "Get Watchlist",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/watchlist"
+      }
+    },
+    {
+      "name": "Add Watchlist Item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/watchlist/AAPL"
+      }
+    },
+    {
+      "name": "Delete Watchlist Item",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/watchlist/AAPL"
+      }
+    },
+    {
+      "name": "Get Portfolio Holdings",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/portfolio/holdings"
+      }
+    },
+    {
+      "name": "Add Holding",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/portfolio/holdings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticker\": \"AAPL\",\n  \"shares\": 10,\n  \"average_cost\": 175\n}"
+        }
+      }
+    },
+    {
+      "name": "Update Holding",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{base_url}}/portfolio/holdings/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shares\": 12,\n  \"average_cost\": 180\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete Holding",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/portfolio/holdings/1"
+      }
+    },
+    {
+      "name": "Get Portfolio Analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/portfolio/analytics"
+      }
+    }
+  ]
+}

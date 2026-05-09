@@ -2,7 +2,7 @@
 
 MarketMind AI is a full-stack financial analytics and AI research platform. The long-term product lets users search stocks, save watchlists, track a mock portfolio, analyze portfolio allocation and risk exposure, ingest market data, cache expensive API results, and generate AI-assisted stock and portfolio summaries.
 
-This repository currently implements **Phase 1: Project Foundation and System Architecture**. The app is intentionally an empty but professional foundation: React and FastAPI run locally, PostgreSQL is provisioned through Docker Compose, the backend has a layered architecture, Alembic owns the schema, and the frontend calls a real `/health` endpoint that verifies database connectivity.
+This repository currently implements **Phase 2: Core Product Implementation**. Users can register, log in with JWT authentication, search seeded stock data, manage a personalized watchlist, create mock portfolio holdings, edit/delete holdings, and view portfolio analytics in a responsive dashboard.
 
 ## Tech Stack
 
@@ -12,8 +12,11 @@ Frontend:
 - Vite
 - React Router
 - Axios
+- TanStack Query
+- Zustand
+- Recharts
 - React Testing Library
-- Playwright foundation
+- Playwright
 
 Backend:
 - Python
@@ -23,6 +26,8 @@ Backend:
 - SQLAlchemy
 - Alembic
 - PostgreSQL driver through `psycopg2-binary`
+- JWT auth through `python-jose`
+- bcrypt password hashing through `passlib`
 - Pytest
 
 Infrastructure:
@@ -33,12 +38,17 @@ Infrastructure:
 - Structured JSON logging
 - Health checks
 
-Planned later phases:
+Implemented in Phase 2:
 - JWT authentication
-- Stock search and company fundamentals
-- Watchlists
-- Mock portfolio tracking
-- Historical price charts
+- Protected API and frontend routes
+- Stock search and stock detail pages
+- User-specific watchlists
+- Mock portfolio holdings CRUD
+- Portfolio analytics and allocation charting
+- Dashboard summary views
+
+Planned later phases:
+- Historical price ingestion and charts
 - Pandas market-data ingestion
 - Redis caching
 - Background jobs with Celery or RQ
@@ -47,7 +57,7 @@ Planned later phases:
 
 ## Architecture
 
-Local Phase 1 architecture:
+Local architecture:
 
 ```text
 Browser
@@ -106,9 +116,9 @@ PostgreSQL container
   README.md
 ```
 
-## Phase 1 Backend Routes
+## Health Check
 
-Implemented:
+Health check:
 
 ```text
 GET /health
@@ -125,13 +135,29 @@ Successful response:
 }
 ```
 
-Planned route groups are scaffolded for:
-- Authentication
-- Users
-- Stocks
-- Watchlist
-- Portfolio
-- AI Research
+## Phase 2 API Surface
+
+Authentication:
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /auth/me`
+- `GET /users/me`
+
+Stocks:
+- `GET /stocks/search?query=apple`
+- `GET /stocks/{ticker}`
+
+Watchlist:
+- `GET /watchlist`
+- `POST /watchlist/{ticker}`
+- `DELETE /watchlist/{ticker}`
+
+Portfolio:
+- `GET /portfolio/holdings`
+- `POST /portfolio/holdings`
+- `PUT /portfolio/holdings/{holding_id}`
+- `DELETE /portfolio/holdings/{holding_id}`
+- `GET /portfolio/analytics`
 
 ## Database Schema
 
@@ -149,6 +175,8 @@ Key relationships:
 - A user has many AI summaries.
 - A stock has many historical price records.
 - Watchlist items and holdings connect users to stocks.
+
+Phase 2 adds `stocks.current_price` so portfolio analytics can calculate mock current value and unrealized gain/loss before live market data ingestion exists.
 
 ## Local Development
 
@@ -168,6 +196,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head
+python scripts/seed_stocks.py
 uvicorn app.main:app --reload
 ```
 
@@ -223,18 +252,29 @@ cd frontend
 npm run test:e2e
 ```
 
-## Phase 1 Completion Criteria
+## API Testing Collection
 
-Phase 1 is complete when:
+A Postman-compatible collection is available at `docs/marketmind-api.postman_collection.json`.
+
+Use collection variables:
+- `base_url = http://localhost:8000`
+- `token = <JWT copied from POST /auth/login>`
+
+## Phase 2 Completion Criteria
+
+Phase 2 is complete when:
 
 1. PostgreSQL is running.
 2. Alembic migrations have created the initial schema.
-3. FastAPI runs at `http://localhost:8000`.
-4. React runs at `http://localhost:5173`.
-5. The frontend calls `GET /health`.
-6. The backend checks PostgreSQL connectivity.
-7. The frontend displays API and database status.
+3. Seeded stocks are available.
+4. A user can register and log in.
+5. Protected routes redirect unauthenticated users.
+6. A user can search for `AAPL`.
+7. A user can add and remove `AAPL` from the watchlist.
+8. A user can add, edit, and delete a portfolio holding.
+9. Portfolio analytics update after mutations.
+10. Dashboard cards and watchlist previews reflect user data.
 
 ## Resume-Style Summary
 
-Designed and initialized a modular full-stack financial analytics platform using React, TypeScript, FastAPI, PostgreSQL, SQLAlchemy, Alembic, and Docker Compose, establishing a scalable REST API architecture with environment-based configuration, health checks, structured logging, CI, and relational data modeling.
+Built the core MVP of a full-stack financial analytics platform using React, TypeScript, FastAPI, PostgreSQL, SQLAlchemy, and JWT authentication, enabling users to search stocks, manage personalized watchlists, create mock portfolio holdings, and view portfolio analytics through a responsive dashboard UI.

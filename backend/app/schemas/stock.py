@@ -12,6 +12,7 @@ class StockBase(BaseModel):
     sector: Optional[str] = None
     industry: Optional[str] = None
     description: Optional[str] = None
+    current_price: Decimal
 
 
 class StockRead(StockBase):
@@ -20,6 +21,14 @@ class StockRead(StockBase):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class StockResponse(StockRead):
+    pass
+
+
+class StockSearchResponse(StockRead):
+    pass
 
 
 class StockPriceRead(BaseModel):
